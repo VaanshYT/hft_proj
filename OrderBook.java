@@ -1,13 +1,11 @@
 import java.util.*;
 
 class OrderBook {
-    // Max-heap for buy orders
     PriorityQueue<Order> buyOrders = new PriorityQueue<>((o1, o2) -> {
         if (o2.price != o1.price) return Double.compare(o2.price, o1.price);
         else return Long.compare(o1.timestamp, o2.timestamp);
     });
 
-    // Min-heap for sell orders
     PriorityQueue<Order> sellOrders = new PriorityQueue<>((o1, o2) -> {
         if (o1.price != o2.price) return Double.compare(o1.price, o2.price);
         else return Long.compare(o1.timestamp, o2.timestamp);
@@ -15,13 +13,13 @@ class OrderBook {
 
     List<String> tradeLog = new ArrayList<>();
 
-    public void addOrder(Order order) {
+    public synchronized void addOrder(Order order) {
         if (order.type.equals("buy")) buyOrders.add(order);
         else sellOrders.add(order);
         matchOrders();
     }
 
-    private void matchOrders() {
+    private synchronized void matchOrders() {
         while (!buyOrders.isEmpty() && !sellOrders.isEmpty()) {
             Order buy = buyOrders.peek();
             Order sell = sellOrders.peek();
@@ -41,7 +39,7 @@ class OrderBook {
         }
     }
 
-    public void showOrderBook() {
+    public synchronized void showOrderBook() {
         System.out.println("\nBUY Orders: " + buyOrders);
         System.out.println("SELL Orders: " + sellOrders);
         System.out.println("Trade Log: " + tradeLog);
